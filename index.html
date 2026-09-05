@@ -733,7 +733,7 @@
 <div class="legend">
   <span><i class="swatch-imminent"></i>30 分鐘內即將開船</span>
   <span><i class="swatch-normal"></i>今日尚未開船</span>
-  <span><i class="swatch-departed"></i>已開船</span>
+  <span><i class="swatch-departed"></i>已過表定時間</span>
   <span><i class="swatch-holiday"></i>假日加開班次</span>
 </div>
 
@@ -965,7 +965,7 @@ function render(){
       badge.textContent = '假日限定';
     } else if(diff < 0){
       chip.classList.add('departed');
-      badge.textContent = '已出航';
+      badge.textContent = '已過表定時間';
     } else if(diff <= 30){
       chip.classList.add('imminent');
       badge.textContent = diff === 0 ? '即將開船' : diff + ' 分鐘後';
@@ -983,7 +983,8 @@ function render(){
 
     if(!disabled && !isSuspended){
       const wrapped = minutesUntilWrapped(chip.dataset.time, now);
-      const item = { company: chip.dataset.company, time: chip.dataset.time, note: chip.dataset.note, diff: wrapped };
+      const item = { company: chip.dataset.company, time: chip.dataset.time, note: chip.dataset.note,
+        diff: wrapped, tomorrow: diff < 0 };
       if(chip.dataset.direction === 'mainland') allFutureMainland.push(item);
       else allFutureLiuqiu.push(item);
     }
@@ -1017,7 +1018,10 @@ function renderNextPanel(elId, imminentList, allFutureList){
     const next = allFutureList[0];
     const div = document.createElement('div');
     div.className = 'next-empty';
-    if(next){
+    if(next && next.tomorrow){
+      div.innerHTML = `今日班次已結束。<br>明日最早一班為 <b style="color:var(--sand)">${next.company}</b>
+        <span class="fallback-time">${next.time}</span>，明日班次請以各航運公司公告為準。`;
+    } else if(next){
       div.innerHTML = `目前無 30 分鐘內即將開船的班次。<br>最近一班為 <b style="color:var(--sand)">${next.company}</b>
         <span class="fallback-time">${next.time}</span>，約 ${next.diff} 分鐘後開船。`;
     } else {
